@@ -120,6 +120,38 @@ def main():
     [data-testid="stMetricValue"] {color:#087f80;}
     </style><div class="hero"><h1>ProviderGuard</h1><p>Healthcare Provider Data Validation System</p></div>''', unsafe_allow_html=True)
     st.caption('Capstone prototype • Use fictional or authorized test data only. Do not upload confidential records to a public deployment.')
+    # Downloadable demonstration files
+    st.subheader("Download sample provider rosters")
+    st.write("Use these fictional sample files to test ProviderGuard's validation capabilities.")
+
+    sample_files = [
+        ("Clean Provider Roster", "10 passing records", "provider_data.csv"),
+        ("Provider Roster With Errors", "10 flagged records and 20 findings", "provider_data_wrong.csv"),
+        ("Duplicate NPI Roster", "3 records requiring manual review", "provider_data_dupeNPI.csv"),
+        ("Missing Column Roster", "Demonstrates missing NPI column detection", "provider_data_missingColumn.csv"),
+    ]
+
+    sample_columns = st.columns(2)
+
+    for i, (label, description, filename) in enumerate(sample_files):
+        with sample_columns[i % 2]:
+            st.markdown(f"**{label}**")
+            st.caption(description)
+
+            sample_path = Path(__file__).resolve().parent / filename
+
+            if sample_path.exists():
+                st.download_button(
+                    label="Download CSV",
+                    data=sample_path.read_bytes(),
+                    file_name=filename,
+                    mime="text/csv",
+                    key=f"sample_{i}"
+                )
+            else:
+                st.warning("Sample file unavailable.")
+
+    st.divider()
     st.subheader('Upload provider roster')
     st.write('Upload a CSV containing the required provider fields. The tool checks data completeness, formats and group reference consistency.')
     with st.expander('Required CSV columns and validation scope'):
